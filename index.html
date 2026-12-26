@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f8b4d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>دنیای استایل من</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --pink:#f8b4d4; --rose:#e8b4b8; --lilac:#d8b4f8; --white:#fff;
+  --dark:#5a3a4a; --shadow:0 8px 24px rgba(232,180,184,.35);
+  --radius:22px; --font:'Tahoma','Vazirmatn',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font);
+  background:linear-gradient(160deg,#ffe3f0,#f3e0ff 50%,#e0f0ff);
+  color:var(--dark);direction:rtl;user-select:none}
+#app{position:relative;width:100%;height:100%}
+#game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui-layer{position:absolute;inset:0;pointer-events:none;z-index:10}
+.screen{position:absolute;inset:0;display:none;pointer-events:none;flex-direction:column;
+  padding:14px;padding-top:max(14px,env(safe-area-inset-top));
+  padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.screen.active{display:flex;pointer-events:auto}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px}
+.coins{background:rgba(255,255,255,.9);padding:7px 14px;border-radius:18px;font-weight:bold;
+  box-shadow:var(--shadow);color:#d48;font-size:14px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.9);
+  box-shadow:var(--shadow);font-size:20px;cursor:pointer}
+.icon-btn:active{transform:scale(.92)}
+.menu-buttons{display:flex;flex-direction:column;gap:10px;margin-top:auto;margin-bottom:70px;padding:0 8px}
+.btn{padding:14px 20px;border-radius:var(--radius);border:none;background:rgba(255,255,255,.92);
+  color:var(--dark);font-family:var(--font);font-size:16px;font-weight:bold;
+  box-shadow:var(--shadow);cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(135deg,var(--pink),var(--lilac));color:#fff;
+  box-shadow:0 8px 24px rgba(248,180,212,.6)}
+.btn-small{padding:9px 14px;font-size:13px}
+.dialogue-box{position:absolute;bottom:14px;left:14px;right:14px;background:rgba(255,255,255,.94);
+  border-radius:var(--radius);padding:12px 18px;font-size:14px;line-height:1.7;
+  box-shadow:var(--shadow);min-height:54px;display:none}
+.dialogue-box.show{display:block;animation:fu .3s ease}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.loading-box{margin:auto;text-align:center;background:rgba(255,255,255,.8);
+  padding:30px 44px;border-radius:var(--radius);box-shadow:var(--shadow)}
+.spinner{width:50px;height:50px;border:5px solid var(--pink);border-top-color:var(--rose);
+  border-radius:50%;margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.wardrobe-layout{flex:1;display:flex;gap:10px;margin-top:10px;min-height:0}
+.categories{width:88px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:3px}
+.cat-btn{padding:10px 4px;border-radius:16px;border:none;background:rgba(255,255,255,.85);
+  font-family:var(--font);font-size:11px;cursor:pointer;box-shadow:var(--shadow);flex-shrink:0}
+.cat-btn.active{background:linear-gradient(135deg,var(--pink),var(--lilac));color:#fff}
+.items-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+  gap:8px;overflow-y:auto;padding:6px;align-content:start}
+.item-card{aspect-ratio:1;border-radius:16px;border:3px solid transparent;
+  background:rgba(255,255,255,.88);box-shadow:var(--shadow);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:4px;font-size:10px;text-align:center}
+.item-card:active{transform:scale(.94)}
+.item-card.selected{border-color:var(--rose);background:#fff}
+.item-swatch{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -3px 7px rgba(0,0,0,.15)}
+.back-btn{padding:7px 14px;border-radius:14px;border:none;background:rgba(255,255,255,.9);
+  font-family:var(--font);font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+.screen h2{font-size:17px}
+#comp-content{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:10px}
+.location-card{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--radius);
+  background:rgba(255,255,255,.92);box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent}
+.location-card:active{border-color:var(--rose)}
+.location-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:24px;flex-shrink:0}
+.location-info h3{font-size:15px;margin-bottom:3px}
+.location-info p{font-size:11px;color:#888}
+.result-card{margin:auto;background:rgba(255,255,255,.97);padding:28px;border-radius:var(--radius);
+  text-align:center;box-shadow:var(--shadow);max-width:340px;width:88%}
+.result-card h2{font-size:22px;margin-bottom:14px}
+.stars{font-size:34px;margin-bottom:10px;letter-spacing:5px}
+.stars .on{color:#ffc93c}.stars .off{color:#ddd}
+.score{font-size:17px;font-weight:bold;margin-bottom:10px;color:#d48}
+.bar{height:8px;background:#f0e0e8;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--lilac));border-radius:6px;transition:width .5s}
+.slider-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.slider-row input{flex:1}
+.panel{background:rgba(255,255,255,.94);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.cat-chip{display:inline-block;margin:3px;padding:4px 10px;border-radius:12px;background:#ffe0ee;font-size:11px}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+  <div id="ui-layer">
+    <div id="screen-loading" class="screen active">
+      <div class="loading-box">
+        <div class="spinner"></div>
+        <p>در حال آماده‌سازی دنیای استایل...</p>
+      </div>
+    </div>
+
+    <div id="screen-menu" class="screen">
+      <header class="top-bar">
+        <div class="coins"><span id="coin-count">0</span> سکه</div>
+        <button id="btn-settings" class="icon-btn">⚙</button>
+      </header>
+      <div class="menu-buttons">
+        <button id="btn-start" class="btn btn-primary">شروع بازی</button>
+        <button id="btn-wardrobe" class="btn">کمد لباس من</button>
+        <button id="btn-competitions" class="btn">مسابقات</button>
+        <button id="btn-shop" class="btn">فروشگاه آیتم‌ها</button>
+      </div>
+      <div id="dialogue-box" class="dialogue-box"></div>
+    </div>
+
+    <div id="screen-wardrobe" class="screen">
+      <header class="top-bar">
+        <button class="back-btn" data-back>‹ بازگشت</button>
+        <h2 id="wardrobe-title">کمد لباس من</h2>
+        <span style="width:70px"></span>
+      </header>
+      <div class="wardrobe-layout">
+        <aside class="categories" id="wardrobe-cats"></aside>
+        <main class="items-grid" id="wardrobe-items"></main>
+      </div>
+      <div style="padding:8px;display:flex;gap:8px">
+        <button id="btn-reset-look" class="btn btn-small">ریست استایل</button>
+        <button id="btn-save-look" class="btn btn-small btn-primary">ذخیره استایل</button>
+      </div>
+    </div>
+
+    <div id="screen-comp" class="screen">
+      <header class="top-bar">
+        <button class="back-btn" data-back>‹ بازگشت</button>
+        <h2 id="comp-title">مسابقات</h2>
+        <span style="width:70px"></span>
+      </header>
+      <div id="comp-content"></div>
+    </div>
+
+    <div id="screen-prep" class="screen">
+      <header class="top-bar">
+        <button class="back-btn" data-back>‹ بازگشت</button>
+        <h2 id="prep-title">آماده‌سازی مسابقه</h2>
+        <span style="width:70px"></span>
+      </header>
+      <div id="prep-info" class="panel" style="margin:8px"></div>
+      <div class="wardrobe-layout">
+        <aside class="categories" id="prep-cats"></aside>
+        <main class="items-grid" id="prep-items"></main>
+      </div>
+      <div style="padding:8px">
+        <button id="btn-go-stage" class="btn btn-primary" style="width:100%">بریم روی صحنه! ✨</button>
+      </div>
+    </div>
+
+    <div id="screen-result" class="screen">
+      <div class="result-card">
+        <h2 id="result-title"></h2>
+        <div id="result-stars" class="stars"></div>
+        <div id="result-score" class="score"></div>
+        <div id="result-breakdown" style="text-align:right;font-size:12px;margin:10px 0"></div>
+        <p id="result-msg" style="font-size:13px;line-height:1.7;margin:10px 0"></p>
+        <button id="btn-result-ok" class="btn btn-primary">باشه!</button>
+      </div>
+    </div>
+
+    <div id="screen-settings" class="screen">
+      <header class="top-bar">
+        <button class="back-btn" data-back>‹ بازگشت</button>
+        <h2>تنظیمات</h2>
+        <span style="width:70px"></span>
+      </header>
+      <div class="panel" style="margin:8px">
+        <h3 style="margin-bottom:10px;font-size:14px">تنظیمات بازی</h3>
+        <div class="slider-row">
+          <span>موسیقی</span><input type="range" id="set-music" min="0" max="100" value="50">
+        </div>
+        <div class="slider-row">
+          <span>جلوه‌های صوتی</span><input type="range" id="set-sfx" min="0" max="100" value="70">
+        </div>
+        <button id="btn-reset-save" class="btn btn-small" style="margin-top:10px;background:#ffd4d4">پاک کردن ذخیره‌سازی</button>
+        <p style="font-size:11px;color:#999;margin-top:12px;line-height:1.6">
+          نسخه ۰.۱ - دنیای استایل من<br>
+          ساخته‌شده با Three.js | فارسی و راست‌چین
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/* =========================================================
+   ۱) داده‌ها
+   ========================================================= */
+const CATEGORIES = [
+  { id:'dress', name:'مجلسی' },
+  { id:'casual', name:'روزمره' },
+  { id:'manto', name:'مانتو' },
+  { id:'skirt', name:'دامن' },
+  { id:'blouse', name:'شومیز' },
+  { id:'wedding', name:'عروس' },
+  { id:'traditional', name:'سنتی' },
+  { id:'scarf', name:'روسری' },
+  { id:'shoes', name:'کفش' },
+  { id:'bag', name:'کیف' },
+  { id:'crown', name:'تاج' },
+  { id:'necklace', name:'گردنبند' },
+  { id:'earrings', name:'گوشواره' },
+  { id:'glasses', name:'عینک' },
+  { id:'hair', name:'مو' },
+  { id:'makeup', name:'آرایش' }
+];
+
+const ITEMS = [
+  {id:'dress_pink', name:'پیراهن صورتی', cat:'dress', color:0xf8b4d4, style:['party','wedding']},
+  {id:'dress_lilac', name:'پیراهن یاسی', cat:'dress', color:0xd8b4f8, style:['party']},
+  {id:'dress_gold', name:'پیراهن طلایی', cat:'dress', color:0xe8c47a, style:['wedding','party']},
+  {id:'dress_blue', name:'پیراهن آبی', cat:'dress', color:0x9cc8f0, style:['party']},
+  {id:'casual_white', name:'تیشرت سفید', cat:'casual', color:0xffffff, style:['college','home']},
+  {id:'casual_pink', name:'تیشرت صورتی', cat:'casual', color:0xf8b4d4, style:['college','home']},
+  {id:'casual_mint', name:'تیشرت نعنایی', cat:'casual', color:0xa8e6cf, style:['college','home']},
+  {id:'manto_beige', name:'مانتو کرم', cat:'manto', color:0xf0e2c8, style:['college','home']},
+  {id:'manto_pink', name:'مانتو صورتی', cat:'manto', color:0xf8b4d4, style:['college','home']},
+  {id:'manto_lilac', name:'مانتو یاسی', cat:'manto', color:0xd8b4f8, style:['college']},
+  {id:'skirt_pink', name:'دامن صورتی', cat:'skirt', color:0xf8b4d4, style:['party','home']},
+  {id:'skirt_blue', name:'دامن آبی', cat:'skirt', color:0x9cc8f0, style:['college']},
+  {id:'blouse_white', name:'شومیز سفید', cat:'blouse', color:0xffffff, style:['college','wedding']},
+  {id:'blouse_pink', name:'شومیز صورتی', cat:'blouse', color:0xffd4ec, style:['party','home']},
+  {id:'wedding_white', name:'لباس عروس سفید', cat:'wedding', color:0xffffff, style:['wedding']},
+  {id:'wedding_cream', name:'لباس عروس کرم', cat:'wedding', color:0xfff2e0, style:['wedding']},
+  {id:'trad_green', name:'سنتی سبز', cat:'traditional', color:0x8ec9a8, style:['nowruz']},
+  {id:'trad_red', name:'سنتی قرمز', cat:'traditional', color:0xe88a8a, style:['nowruz']},
+  {id:'trad_gold', name:'سنتی طلایی', cat:'traditional', color:0xe8c47a, style:['nowruz']},
+  {id:'scarf_pink', name:'روسری صورتی', cat:'scarf', color:0xf8b4d4, style:['college','nowruz']},
+  {id:'scarf_white', name:'روسری سفید', cat:'scarf', color:0xffffff, style:['college','nowruz']},
+  {id:'scarf_mint', name:'روسری نعنایی', cat:'scarf', color:0xa8e6cf, style:['nowruz']},
+  {id:'scarf_lilac', name:'روسری یاسی', cat:'scarf', color:0xd8b4f8, style:['college']},
+  {id:'shoes_pink', name:'کفش صورتی', cat:'shoes', color:0xf8b4d4, style:['party','home']},
+  {id:'shoes_white', name:'کتونی سفید', cat:'shoes', color:0xffffff, style:['college','home']},
+  {id:'shoes_gold', name:'کفش طلایی', cat:'shoes', color:0xe8c47a, style:['wedding','nowruz']},
+  {id:'bag_pink', name:'کیف صورتی', cat:'bag', color:0xf8b4d4, style:['party','home']},
+  {id:'bag_lilac', name:'کیف یاسی', cat:'bag', color:0xd8b4f8, style:['party']},
+  {id:'bag_gold', name:'کیف طلایی', cat:'bag', color:0xe8c47a, style:['wedding']},
+  {id:'crown_gold', name:'تاج طلایی', cat:'crown', color:0xe8c47a, style:['wedding','nowruz']},
+  {id:'crown_silver', name:'تاج نقره‌ای', cat:'crown', color:0xd8d8e8, style:['wedding']},
+  {id:'necklace_gold', name:'گردنبند طلایی', cat:'necklace', color:0xe8c47a, style:['wedding','party']},
+  {id:'necklace_pearl', name:'گردنبند مروارید', cat:'necklace', color:0xfff8f0, style:['wedding']},
+  {id:'earrings_gold', name:'گوشواره طلایی', cat:'earrings', color:0xe8c47a, style:['wedding','party']},
+  {id:'earrings_pink', name:'گوشواره صورتی', cat:'earrings', color:0xf8b4d4, style:['party']},
+  {id:'glasses_pink', name:'عینک صورتی', cat:'glasses', color:0xf8b4d4, style:['college','home']},
+  {id:'glasses_black', name:'عینک مشکی', cat:'glasses', color:0x333333, style:['college']},
+  {id:'hair_long', name:'مو بلند', cat:'hair', color:0x5a3a2a, style:['party','wedding','home']},
+  {id:'hair_pony', name:'دم‌اسبی', cat:'hair', color:0x5a3a2a, style:['college','home']},
+  {id:'hair_wavy', name:'مو موج‌دار', cat:'hair', color:0x6a4030, style:['party','wedding']},
+  {id:'makeup_natural', name:'آرایش ملایم', cat:'makeup', color:0xffd4d4, style:['home','college']},
+  {id:'makeup_party', name:'آرایش مجلسی', cat:'makeup', color:0xf8b4d4, style:['party','wedding']},
+  {id:'makeup_bridal', name:'آرایش عروس', cat:'makeup', color:0xffe0e8, style:['wedding']}
+];
+
+const LOCATIONS = [
+  {id:'college', name:'کالج', icon:'🏫', color:0xa8d8f0,
+   desc:'لباس دانش‌آموزی، ست دخترانه، روسری',
+   allowed:['casual','manto','skirt','blouse','scarf','shoes','bag','glasses','hair'],
+   allowMakeup:false, requireScarf:true, bg:0xd8e8ff, styleTag:'college'},
+  {id:'home', name:'خانه', icon:'🏠', color:0xffd4ec,
+   desc:'آزادی کامل در انتخاب لباس و آرایش',
+   allowed:['dress','casual','manto','skirt','blouse','shoes','bag','crown','necklace','earrings','glasses','hair','makeup','scarf'],
+   allowMakeup:true, requireScarf:false, bg:0xffe8f0, styleTag:'home'},
+  {id:'nowruz', name:'عید نوروز', icon:'🌸', color:0xa8e6cf,
+   desc:'لباس مهمانی نوروزی، سنتی و بهاری',
+   allowed:['traditional','dress','manto','skirt','blouse','scarf','shoes','bag','crown','necklace','earrings','hair'],
+   allowMakeup:false, requireScarf:true, bg:0xe0f8e8, styleTag:'nowruz'},
+  {id:'wedding', name:'عروسی', icon:'👰', color:0xe8c47a,
+   desc:'لباس عروس، مجلسی، مدل مو، آرایش و اکسسوری',
+   allowed:['dress','wedding','shoes','bag','crown','necklace','earrings','hair','makeup'],
+   allowMakeup:true, requireScarf:false, bg:0xfff8e0, styleTag:'wedding'}
+];
+
+const RIVALS = [
+  {id:'r1', name:'سارا', skin:0xffe0d0, hair:0x3a2a1a, pref:['party','wedding'], personality:'شاد'},
+  {id:'r2', name:'مریم', skin:0xf8d8c0, hair:0x1a1a1a, pref:['college','home'], personality:'آرام'},
+  {id:'r3', name:'نگار', skin:0xffe8d8, hair:0x6a4030, pref:['wedding','party'], personality:'خلاق'},
+  {id:'r4', name:'آیدا', skin:0xf0d0b8, hair:0x2a1a10, pref:['nowruz','home'], personality:'بامزه'},
+  {id:'r5', name:'ترانه', skin:0xffe0d8, hair:0x4a2a1a, pref:['party','nowruz'], personality:'پرانرژی'}
+];
+
+const DIALOGUES = {
+  welcome: [
+    'سلام خوشگلم! آماده‌ای امروز یه استایل فوق‌العاده بسازیم؟',
+    'وای! امروز قراره چه استایلی بسازیم؟',
+    'سلام عزیزم! دلم برایت تنگ شده بود!',
+    'بیا امروز یه ست قشنگ انتخاب کنیم!'
+  ],
+  selectItem: [
+    'این رنگ خیلی به این ترکیب میاد!',
+    'وای چه انتخاب قشنگی!',
+    'دقیقاً همین رو می‌خواستم!',
+    'این ست خیلی بهت میاد!'
+  ],
+  prepReady: [
+    'آماده‌ای بریم روی صحنه؟',
+    'به نظر خودم عالی شد!',
+    'حالا وقت درخشیدنه!'
+  ],
+  win: [
+    'آفرین! تو ارزش خودت رو حفظ کردی و با سلیقه خودت درخشیدی!',
+    'دیدی وقتی به انتخاب‌های قشنگت اعتماد می‌کنی، چقدر می‌درخشی؟',
+    'هورااا! ما برنده شدیم!'
+  ],
+  lose: [
+    'اشکالی نداره عزیزم! مهم اینه که خودت باشی. مسابقه بعدی منتظرته!',
+    'این دفعه نشد، ولی دفعه بعد حتماً می‌درخشی!',
+    'مهم تلاش قشنگت بود!'
+  ],
+  tap: [
+    'چه خبر؟ داری نازم می‌کنی؟',
+    'هی! کجا رو نگاه می‌کنی؟',
+    'آخ! قلقلکم داد!',
+    'من اینجام!'
+  ]
+};
+
+/* =========================================================
+   ۲) ذخیره‌سازی
+   ========================================================= */
+const STORAGE_KEY = 'style_world_v1';
+
+function defaultLook() {
+  return {
+    dress:null, casual:null, manto:null, skirt:null, blouse:null,
+    wedding:null, traditional:null, scarf:null, shoes:null, bag:null,
+    crown:null, necklace:null, earrings:null, glasses:null,
+    hair:'hair_long', makeup:null
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (!parsed.currentLook) parsed.currentLook = defaultLook();
+      if (!parsed.ownedItems) parsed.ownedItems = ITEMS.map(i => i.id);
+      return parsed;
+    }
+  } catch(e) {}
+  return {
+    coins: 100,
+    ownedItems: ITEMS.map(i => i.id),
+    currentLook: defaultLook(),
+    music: 50, sfx: 70
+  };
+}
+
+let STATE = loadState();
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch(e) {}
+}
+
+/* =========================================================
+   ۳) موتور سه‌بعدی
+   ========================================================= */
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+camera.position.set(0, 1.55, 4.0);
+camera.lookAt(0, 1.2, 0);
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+resize();
+window.addEventListener('resize', resize);
+
+scene.add(new THREE.AmbientLight(0xffe6f2, 1.3));
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+keyLight.position.set(2.5, 4, 3);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 15;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xd8b4f8, 0.8);
+fillLight.position.set(-3, 2, -2);
+scene.add(fillLight);
+
+const rimLight = new THREE.PointLight(0xf8b4d4, 1.5, 8);
+rimLight.position.set(0, 2.5, -2);
+scene.add(rimLight);
+
+function createParticles() {
+  const count = 100;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 10;
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xffd4ec, size: 0.06, transparent:true, opacity:0.7,
+    blending: THREE.AdditiveBlending, depthWrite:false
+  });
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+  return pts;
+}
+const particles = createParticles();
+
+const floorGeo = new THREE.CircleGeometry(4, 48);
+const floorMat = new THREE.MeshStandardMaterial({
+  color: 0xffe0ee, roughness: 0.7, metalness: 0.05
+});
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* =========================================================
+   ۴) شخصیت سه‌بعدی (جایگزین + GLB اختیاری)
+   ========================================================= */
+const characterRoot = new THREE.Group();
+scene.add(characterRoot);
+
+const parts = {
+  head:null, eyes:[], smile:null, hairBase:null,
+  body:null, dress:null, scarf:null, crown:null,
+  necklace:null, earrings:[], glasses:null,
+  shoes:[], bag:null, arms:[], legs:[], makeup:null,
+  hairLong:null, hairPony:null, hairWavy:null,
+  cheeks:[]
+};
+
+function buildCharacterFallback(skin = 0xffe0d0, hairColor = 0x5a3a2a) {
+  const g = new THREE.Group();
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 32, 32),
+    new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 })
+  );
+  head.position.y = 1.55;
+  head.castShadow = true;
+  g.add(head);
+  parts.head = head;
+
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2a1a1a, roughness: 0.3 });
+  const eyeGeo = new THREE.SphereGeometry(0.055, 16, 16);
+  const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+  eyeL.position.set(-0.11, 1.58, 0.28);
+  g.add(eyeL);
+  const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+  eyeR.position.set(0.11, 1.58, 0.28);
+  g.add(eyeR);
+  parts.eyes = [eyeL, eyeR];
+
+  const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const sparkGeo = new THREE.SphereGeometry(0.02, 8, 8);
+  const sparkL = new THREE.Mesh(sparkGeo, sparkMat);
+  sparkL.position.set(-0.09, 1.60, 0.31);
+  g.add(sparkL);
+  const sparkR = new THREE.Mesh(sparkGeo, sparkMat);
+  sparkR.position.set(0.13, 1.60, 0.31);
+  g.add(sparkR);
+
+  const smile = new THREE.Mesh(
+    new THREE.TorusGeometry(0.08, 0.015, 8, 20, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0xd44a4a, roughness: 0.5 })
+  );
+  smile.position.set(0, 1.42, 0.28);
+  smile.rotation.z = Math.PI;
+  g.add(smile);
+  parts.smile = smile;
+
+  const cheekMat = new THREE.MeshBasicMaterial({ color: 0xffb4c8, transparent:true, opacity:0.55 });
+  const cheekGeo = new THREE.SphereGeometry(0.05, 12, 12);
+  const cheekL = new THREE.Mesh(cheekGeo, cheekMat);
+  cheekL.position.set(-0.17, 1.48, 0.26);
+  g.add(cheekL);
+  const cheekR = new THREE.Mesh(cheekGeo, cheekMat);
+  cheekR.position.set(0.17, 1.48, 0.26);
+  g.add(cheekR);
+  parts.  cheeks = [cheekL, cheekR];
+
+  // موی پایه (بالای سر)
+  const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.75 });
+  const hairTop = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+    hairMat
+  );
+  hairTop.position.y = 1.66;
+  hairTop.castShadow = true;
+  g.add(hairTop);
+  parts.hairBase = hairTop;
+
+  // مدل موی بلند (پیش‌فرض)
+  const hairLongGroup = new THREE.Group();
+  const longBack = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.30, 0.55, 8, 16),
+    hairMat
+  );
+  longBack.position.set(0, 1.28, -0.16);
+  longBack.castShadow = true;
+  hairLongGroup.add(longBack);
+  const longL = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.10, 0.5, 8, 12),
+    hairMat
+  );
+  longL.position.set(-0.28, 1.30, 0.02);
+  hairLongGroup.add(longL);
+  const longR = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.10, 0.5, 8, 12),
+    hairMat
+  );
+  longR.position.set(0.28, 1.30, 0.02);
+  hairLongGroup.add(longR);
+  g.add(hairLongGroup);
+  parts.hairLong = hairLongGroup;
+
+  // مدل دم‌اسبی
+  const hairPonyGroup = new THREE.Group();
+  const ponyBase = new THREE.Mesh(
+    new THREE.SphereGeometry(0.30, 20, 20),
+    hairMat
+  );
+  ponyBase.position.set(0, 1.62, -0.02);
+  ponyBase.castShadow = true;
+  hairPonyGroup.add(ponyBase);
+  const ponyTail = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.09, 0.45, 8, 12),
+    hairMat
+  );
+  ponyTail.position.set(0.28, 1.30, -0.10);
+  ponyTail.rotation.z = -0.35;
+  ponyTail.castShadow = true;
+  hairPonyGroup.add(ponyTail);
+  g.add(hairPonyGroup);
+  parts.hairPony = hairPonyGroup;
+
+  // مدل مو موج‌دار
+  const hairWavyGroup = new THREE.Group();
+  const wavyBack = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.32, 0.5, 8, 16),
+    hairMat
+  );
+  wavyBack.position.set(0, 1.30, -0.20);
+  wavyBack.castShadow = true;
+  hairWavyGroup.add(wavyBack);
+  for (let i = 0; i < 5; i++) {
+    const curl = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 12, 12),
+      hairMat
+    );
+    const ang = (i / 5) * Math.PI - Math.PI / 2;
+    curl.position.set(Math.cos(ang) * 0.30, 1.05 + (i % 2) * 0.10, Math.sin(ang) * 0.14 - 0.05);
+    hairWavyGroup.add(curl);
+  }
+  g.add(hairWavyGroup);
+  parts.hairWavy = hairWavyGroup;
+
+  // بدن (بالاتنه)
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffe0ee, roughness: 0.7 });
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.34, 0.60, 24),
+    bodyMat
+  );
+  body.position.y = 0.98;
+  body.castShadow = true;
+  g.add(body);
+  parts.body = body;
+
+  // بازوها
+  const armGeo = new THREE.CapsuleGeometry(0.075, 0.35, 8, 12);
+  const armMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 });
+  const armL = new THREE.Mesh(armGeo, armMat);
+  armL.position.set(-0.40, 1.05, 0);
+  armL.rotation.z = 0.20;
+  armL.castShadow = true;
+  g.add(armL);
+  const armR = new THREE.Mesh(armGeo, armMat);
+  armR.position.set(0.40, 1.05, 0);
+  armR.rotation.z = -0.20;
+  armR.castShadow = true;
+  g.add(armR);
+  parts.arms = [armL, armR];
+
+  // پاها
+  const legGeo = new THREE.CapsuleGeometry(0.09, 0.55, 8, 12);
+  const legMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 });
+  const legL = new THREE.Mesh(legGeo, legMat);
+  legL.position.set(-0.13, 0.42, 0);
+  legL.castShadow = true;
+  g.add(legL);
+  const legR = new THREE.Mesh(legGeo, legMat);
+  legR.position.set(0.13, 0.42, 0);
+  legR.castShadow = true;
+  g.add(legR);
+  parts.legs = [legL, legR];
+
+  // کفش‌های پیش‌فرض
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+  const shoeGeo = new THREE.BoxGeometry(0.16, 0.10, 0.26);
+  const shoeL = new THREE.Mesh(shoeGeo, shoeMat);
+  shoeL.position.set(-0.13, 0.06, 0.03);
+  shoeL.castShadow = true;
+  g.add(shoeL);
+  const shoeR = new THREE.Mesh(shoeGeo, shoeMat);
+  shoeR.position.set(0.13, 0.06, 0.03);
+  shoeR.castShadow = true;
+  g.add(shoeR);
+  parts.shoes = [shoeL, shoeR];
+
+  // لباس پیش‌فرض (نامرئی)
+  parts.dress = new THREE.Group();
+  g.add(parts.dress);
+
+  return g;
+}
+
+/* =========================================================
+   ۵) لباس‌پوشی روی شخصیت (Dress-Up)
+   ========================================================= */
+function clearGroup(grp) {
+  if (!grp) return;
+  while (grp.children.length) {
+    const c = grp.children[0];
+    grp.remove(c);
+    if (c.geometry) c.geometry.dispose();
+    if (c.material) {
+      if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+      else c.material.dispose();
+    }
+  }
+}
+
+function rebuildDress(item) {
+  const grp = parts.dress;
+  clearGroup(grp);
+  if (!item) return;
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.6, metalness: 0.1
+  });
+
+  const cat = item.cat;
+  if (cat === 'dress' || cat === 'wedding' || cat === 'traditional') {
+    // دامن + بالاتنه یکسره
+    const skirtLen = cat === 'wedding' ? 0.95 : 0.70;
+    const skirt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.30, 0.42, skirtLen, 24, 1, true),
+      mat
+    );
+    skirt.position.y = 0.95 - skirtLen / 2;
+    skirt.castShadow = true;
+    grp.add(skirt);
+
+    const top = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.27, 0.29, 0.35, 24),
+      mat
+    );
+    top.position.y = 1.08;
+    top.castShadow = true;
+    grp.add(top);
+
+    if (cat === 'wedding') {
+      const laceMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff, roughness: 0.8, transparent: true, opacity: 0.35
+      });
+      const lace = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.40, 0.50, 0.40, 24, 1, true),
+        laceMat
+      );
+      lace.position.y = 0.45;
+      grp.add(lace);
+    }
+  } else if (cat === 'casual' || cat === 'blouse') {
+    const top = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.27, 0.30, 0.45, 24),
+      mat
+    );
+    top.position.y = 1.05;
+    top.castShadow = true;
+    grp.add(top);
+  } else if (cat === 'manto') {
+    const manto = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.30, 0.45, 1.05, 24, 1, true),
+      mat
+    );
+    manto.position.y = 0.80;
+    manto.castShadow = true;
+    grp.add(manto);
+
+    const sleeveMat = mat;
+    const sleeveGeo = new THREE.CapsuleGeometry(0.10, 0.30, 8, 12);
+    const sL = new THREE.Mesh(sleeveGeo, sleeveMat);
+    sL.position.set(-0.38, 1.00, 0);
+    sL.rotation.z = 0.15;
+    grp.add(sL);
+    const sR = new THREE.Mesh(sleeveGeo, sleeveMat);
+    sR.position.set(0.38, 1.00, 0);
+    sR.rotation.z = -0.15;
+    grp.add(sR);
+  } else if (cat === 'skirt') {
+    const skirt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.30, 0.42, 0.55, 24, 1, true),
+      mat
+    );
+    skirt.position.y = 0.68;
+    skirt.castShadow = true;
+    grp.add(skirt);
+  }
+}
+
+function rebuildScarf(item) {
+  if (parts.scarf) {
+    characterRoot.remove(parts.scarf);
+    clearGroup(parts.scarf);
+  }
+  if (!item) return;
+  const mat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.7
+  });
+  const grp = new THREE.Group();
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.37, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.65),
+    mat
+  );
+  cap.position.y = 1.60;
+  cap.castShadow = true;
+  grp.add(cap);
+  const drape = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.37, 0.55, 0.55, 24, 1, true),
+    mat
+  );
+  drape.position.y = 1.25;
+  drape.castShadow = true;
+  grp.add(drape);
+  characterRoot.add(grp);
+  parts.scarf = grp;
+}
+
+function rebuildCrown(item) {
+  if (parts.crown) {
+    characterRoot.remove(parts.crown);
+    clearGroup(parts.crown);
+  }
+  if (!item) return;
+  const mat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.25, metalness: 0.8
+  });
+  const grp = new THREE.Group();
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.20, 0.22, 0.06, 24, 1, true),
+    mat
+  );
+  base.position.y = 1.86;
+  base.castShadow = true;
+  grp.add(base);
+  for (let i = 0; i < 5; i++) {
+    const spike = new THREE.Mesh(
+      new THREE.ConeGeometry(0.025, 0.09, 8),
+      mat
+    );
+    const ang = (i / 5) * Math.PI * 2;
+    spike.position.set(Math.cos(ang) * 0.20, 1.92, Math.sin(ang) * 0.20);
+    spike.castShadow = true;
+    grp.add(spike);
+  }
+  characterRoot.add(grp);
+  parts.crown = grp;
+}
+
+function rebuildNecklace(item) {
+  if (parts.necklace) {
+    characterRoot.remove(parts.necklace);
+    clearGroup(parts.necklace);
+  }
+  if (!item) return;
+  const mat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.3, metalness: 0.7
+  });
+  const grp = new THREE.Group();
+  const chain = new THREE.Mesh(
+    new THREE.TorusGeometry(0.15, 0.012, 8, 32),
+    mat
+  );
+  chain.position.y = 1.28;
+  chain.rotation.x = Math.PI / 2;
+  grp.add(chain);
+  const pendant = new THREE.Mesh(
+    new THREE.SphereGeometry(0.035, 12, 12),
+    mat
+  );
+  pendant.position.set(0, 1.20, 0.16);
+  pendant.castShadow = true;
+  grp.add(pendant);
+  characterRoot.add(grp);
+  parts.necklace = grp;
+}
+
+function rebuildEarrings(item) {
+  parts.earrings.forEach(e => characterRoot.remove(e));
+  parts.earrings = [];
+  if (!item) return;
+  const mat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.3, metalness: 0.7
+  });
+  const geo = new THREE.SphereGeometry(0.03, 12, 12);
+  const earL = new THREE.Mesh(geo, mat);
+  earL.position.set(-0.30, 1.48, 0.10);
+  const earR = new THREE.Mesh(geo, mat);
+  earR.position.set(0.30, 1.48, 0.10);
+  characterRoot.add(earL, earR);
+  parts.earrings = [earL, earR];
+}
+
+function rebuildGlasses(item) {
+  if (parts.glasses) {
+    characterRoot.remove(parts.glasses);
+    clearGroup(parts.glasses);
+  }
+  if (!item) return;
+  const mat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.3, metalness: 0.3, transparent: true, opacity: 0.85
+  });
+  const grp = new THREE.Group();
+  const lensGeo = new THREE.TorusGeometry(0.06, 0.012, 8, 24);
+  const lensL = new THREE.Mesh(lensGeo, mat);
+  lensL.position.set(-0.11, 1.58, 0.32);
+  grp.add(lensL);
+  const lensR = new THREE.Mesh(lensGeo, mat);
+  lensR.position.set(0.11, 1.58, 0.32);
+  grp.add(lensR);
+  const bridge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.01, 0.01),
+    mat
+  );
+  bridge.position.set(0, 1.58, 0.32);
+  grp.add(bridge);
+  characterRoot.add(grp);
+  parts.glasses = grp;
+}
+
+function rebuildHair(itemId) {
+  if (parts.hairLong) parts.hairLong.visible = false;
+  if (parts.hairPony) parts.hairPony.visible = false;
+  if (parts.hairWavy) parts.hairWavy.visible = false;
+  if (itemId === 'hair_long' && parts.hairLong) parts.hairLong.visible = true;
+  if (itemId === 'hair_pony' && parts.hairPony) parts.hairPony.visible = true;
+  if (itemId === 'hair_wavy' && parts.hairWavy) parts.hairWavy.visible = true;
+}
+
+function rebuildShoes(item) {
+  parts.shoes.forEach(s => {
+    if (s.material) s.material.color.setHex(item ? item.color : 0xffffff);
+  });
+}
+
+function rebuildBag(item) {
+  if (parts.bag) {
+    characterRoot.remove(parts.bag);
+    clearGroup(parts.bag);
+  }
+  if (!item) return;
+  const mat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.5, metalness: 0.1
+  });
+  const grp = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.22, 0.20, 0.10),
+    mat
+  );
+  body.position.set(0.45, 0.95, 0.05);
+  body.castShadow = true;
+  grp.add(body);
+  const handle = new THREE.Mesh(
+    new THREE.TorusGeometry(0.08, 0.012, 8, 24, Math.PI),
+    mat
+  );
+  handle.position.set(0.45, 1.10, 0.05);
+  handle.rotation.z = Math.PI;
+  grp.add(handle);
+  characterRoot.add(grp);
+  parts.bag = grp;
+}
+
+function rebuildMakeup(item) {
+  if (parts.makeup) {
+    characterRoot.remove(parts.makeup);
+    clearGroup(parts.makeup);
+  }
+  if (!item) return;
+  const grp = new THREE.Group();
+  const lipMat = new THREE.MeshStandardMaterial({
+    color: item.color, roughness: 0.4, transparent: true, opacity: 0.7
+  });
+  const lips = new THREE.Mesh(
+    new THREE.TorusGeometry(0.08, 0.018, 8, 20, Math.PI),
+    lipMat
+  );
+  lips.position.set(0, 1.42, 0.29);
+  lips.rotation.z = Math.PI;
+  grp.add(lips);
+
+  const blushMat = new THREE.MeshBasicMaterial({
+    color: item.color, transparent: true, opacity: 0.65
+  });
+  const blushGeo = new THREE.SphereGeometry(0.06, 12, 12);
+  const blL = new THREE.Mesh(blushGeo, blushMat);
+  blL.position.set(-0.17, 1.48, 0.27);
+  grp.add(blL);
+  const blR = new THREE.Mesh(blushGeo, blushMat);
+  blR.position.set(0.17, 1.48, 0.27);
+  grp.add(blR);
+
+  characterRoot.add(grp);
+  parts.makeup = grp;
+}
+
+function applyLook(look) {
+  const byId = id => ITEMS.find(i => i.id === id) || null;
+
+  // لباس اصلی
+  let mainDress = null;
+  for (const k of ['wedding','traditional','dress','manto','casual','blouse','skirt']) {
+    if (look[k]) {
+      const it = byId(look[k]);
+      if (it) { mainDress = it; break; }
+    }
+  }
+  rebuildDress(mainDress);
+  rebuildScarf(byId(look.scarf));
+  rebuildCrown(byId(look.crown));
+  rebuildNecklace(byId(look.necklace));
+  rebuildEarrings(byId(look.earrings));
+  rebuildGlasses(byId(look.glasses));
+  rebuildHair(look.hair || 'hair_long');
+  rebuildShoes(byId(look.shoes));
+  rebuildBag(byId(look.bag));
+  rebuildMakeup(byId(look.makeup));
+}
+
+/* =========================================================
+   ۶) بارگذاری مدل GLB اختیاری
+   ========================================================= */
+const gltfLoader = new GLTFLoader();
+
+function tryLoadRealCharacter() {
+  return new Promise((resolve) => {
+    gltfLoader.load(
+      'assets/models/character.glb',
+      (gltf) => {
+        const m = gltf.scene;
+        m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
+        resolve({ ok: true, model: m, animations: gltf.animations });
+      },
+      undefined,
+      () => resolve({ ok: false })
+    );
+  });
+}
+
+let mixer = null;
+let idleAction = null;
+
+async function initCharacter() {
+  const result = await tryLoadRealCharacter();
+  if (result.ok) {
+    characterRoot.add(result.model);
+    if (result.animations && result.animations.length) {
+      mixer = new THREE.AnimationMixer(result.model);
+      idleAction = mixer.clipAction(result.animations[0]);
+      idleAction.play();
+    }
+    console.info('[Character] مدل GLB واقعی بارگذاری شد.');
+  } else {
+    const ch = buildCharacterFallback(0xffe0d0, 0x5a3a2a);
+    characterRoot.add(ch);
+    console.info('[Character] استفاده از شخصیت جایگزین سه‌بعدی.');
+  }
+  applyLook(STATE.currentLook);
+}
+
+/* =========================================================
+   ۷) انیمیشن Idle (پلک، لبخند، تنفس، چرخش ملایم)
+   ========================================================= */
+let blinkTimer = 0;
+let blinkPhase = 0;
+let smileTimer = 0;
+let clock = new THREE.Clock();
+
+function animateIdle(dt, elapsed) {
+  // تنفس (بالا و پایین آمدن ملایم)
+  if (parts.body) {
+    const breath = Math.sin(elapsed * 1.5) * 0.008;
+    characterRoot.position.y = breath;
+  }
+
+  // چرخش ملایم سر
+  if (parts.head) {
+    parts.head.rotation.y = Math.sin(elapsed * 0.6) * 0.10;
+  }
+
+  // پلک زدن
+  blinkTimer += dt;
+  if (blinkPhase === 0 && blinkTimer > 2.5 + Math.random() * 2) {
+    blinkPhase = 1;
+    blinkTimer = 0;
+  } else if (blinkPhase === 1) {
+    parts.eyes.forEach(e => { e.scale.y = Math.max(0.1, 1 - blinkTimer * 8); });
+    if (blinkTimer > 0.12) { blinkPhase = 2; blinkTimer = 0; }
+  } else if (blinkPhase === 2) {
+    parts.eyes.forEach(e => { e.scale.y = Math.min(1, 0.1 + blinkTimer * 8); });
+    if (blinkTimer > 0.12) { blinkPhase = 0; blinkTimer = 0; }
+  }
+
+  // لبخند متغیر
+  smileTimer += dt;
+  if (parts.smile) {
+    const baseScale = 1;
+    const s = baseScale + Math.sin(elapsed * 0.8) * 0.05 + (smileTimer > 6 ? 0.15 : 0);
+    parts.smile.scale.set(s, s, 1);
+    if (smileTimer > 7.5) smileTimer = 0;
+  }
+}
+
+/* =========================================================
+   ۸) تعامل با شخصیت (لمس/کلیک)
+   ========================================================= */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+function onCanvasClick(ev) {
+  const rect = canvas.getBoundingClientRect();
+  const x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+  const y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+  pointer.set(x, y);
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(characterRoot.children, true);
+  if (hits.length > 0) {
+    // واکنش: پرش کوچک + دیالوگ
+    const jump = () => {
+      const start = performance.now();
+      const dur = 380;
+      const step = () => {
+        const t = (performance.now() - start) / dur;
+        if (t < 1) {
+          characterRoot.position.y = Math.sin(t * Math.PI) * 0.12;
+          requestAnimationFrame(step);
+        } else {
+          characterRoot.position.y = 0;
+        }
+      };
+      step();
+    };
+    jump();
+    showDialogue(pickRandom(DIALOGUES.tap));
+  }
+}
+canvas.addEventListener('pointerdown', onCanvasClick);
+
+/* =========================================================
+   ۹) کمکی‌ها
+   ========================================================= */
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+let dialogueTimeout = null;
+function showDialogue(text, duration = 3800) {
+  const box = document.getElementById('dialogue-box');
+  if (!box) return;
+  box.textContent = text;
+  box.classList.add('show');
+  if (dialogueTimeout) clearTimeout(dialogueTimeout);
+  dialogueTimeout = setTimeout(() => box.classList.remove('show'), duration);
+}
+
+/* =========================================================
+   ۱۰) مدیریت صفحه‌ها (Screens)
+   ========================================================= */
+const screens = ['loading','menu','wardrobe','comp','prep','result','settings'];
+
+function showScreen(name) {
+  screens.forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) el.classList.toggle('active', s === name);
+  });
+  if (name === 'menu') {
+    showDialogue(pickRandom(DIALOGUES.welcome));
+    updateCoinDisplay();
+  }
+}
+
+function updateCoinDisplay() {
+  const el = document.getElementById('coin-count');
+  if (el) el.textContent = STATE.coins;
+}
+
+/* =========================================================
+   ۱۱) کمد لباس (Wardrobe) و آماده‌سازی (Prep)
+   ========================================================= */
+let currentCat = 'dress';
+let activeGridPrefix = 'wardrobe'; // 'wardrobe' یا 'prep'
+let activeAllowed = null;          // null یعنی همه دسته‌ها
+let activeMakeupAllowed = true;
+
+function renderCategories(containerId, allowedList) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    if (allowedList && !allowedList.includes(cat.id)) return;
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat.id === currentCat ? ' active' : '');
+    btn.textContent = cat.name;
+    btn.dataset.cat = cat.id;
+    btn.addEventListener('click', () => {
+      currentCat = cat.id;
+      renderCategories(containerId, allowedList);
+      renderItems(activeGridPrefix + '-items', cat.id, allowedList);
+    });
+    container.appendChild(btn);
+  });
+}
+
+function renderItems(containerId, catId, allowedList) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  if (allowedList && !allowedList.includes(catId)) {
+    const p = document.createElement('p');
+    p.style.cssText = 'grid-column:1/-1;text-align:center;color:#999;font-size:12px;padding:20px';
+    p.textContent = 'این دسته در این محیط در دسترس نیست.';
+    container.appendChild(p);
+    return;
+  }
+  if (catId === 'makeup' && !activeMakeupAllowed) {
+    const p = document.createElement('p');
+    p.style.cssText = 'grid-column:1/-1;text-align:center;color:#999;font-size:12px;padding:20px';
+    p.textContent = 'در این محیط امکان آرایش وجود ندارد.';
+    container.appendChild(p);
+    return;
+  }
+  const items = ITEMS.filter(i => i.cat === catId);
+  const current = STATE.currentLook[catId] || null;
+
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'item-card' + (current === item.id ? ' selected' : '');
+    const sw = document.createElement('div');
+    sw.className = 'item-swatch';
+    sw.style.background = '#' + item.color.toString(16).padStart(6, '0');
+    card.appendChild(sw);
+    const lbl = document.createElement('span');
+    lbl.textContent = item.name;
+    card.appendChild(lbl);
+    card.addEventListener('click', () => {
+      selectItem(item);
+      renderItems(containerId, catId, allowedList);
+    });
+    container.appendChild(card);
+  });
+
+  // گزینه حذف (برای دسته‌های غیرضروری)
+  if (catId !== 'hair') {
+    const removeCard = document.createElement('div');
+    removeCard.className = 'item-card';
+    const sw = document.createElement('div');
+    sw.className = 'item-swatch';
+    sw.style.background = 'linear-gradient(45deg,#eee 25%,#ccc 25%,#ccc 50%,#eee 50%,#eee 75%,#ccc 75%)';
+    sw.style.backgroundSize = '10px 10px';
+    removeCard.appendChild(sw);
+    const lbl = document.createElement('span');
+    lbl.textContent = 'بدون آیتم';
+    removeCard.appendChild(lbl);
+    removeCard.addEventListener('click', () => {
+      STATE.currentLook[catId] = null;
+      saveState();
+      applyLook(STATE.currentLook);
+      showDialogue('باشه، بردش داشتم!');
+      renderItems(containerId, catId, allowedList);
+    });
+    container.appendChild(removeCard);
+  }
+}
+
+function selectItem(item) {
+  STATE.currentLook[item.cat] = item.id;
+  saveState();
+  applyLook(STATE.currentLook);
+  showDialogue(pickRandom(DIALOGUES.selectItem));
+}
+
+/* =========================================================
+   ۱۲) مسابقات (Competitions) و امتیازدهی
+   ========================================================= */
+let activeLocation = null;
+let activeRival = null;
+
+function renderLocations() {
+  const container = document.getElementById('comp-content');
+  container.innerHTML = '';
+  LOCATIONS.forEach(loc => {
+    const card = document.createElement('div');
+    card.className = 'location-card';
+    const icon = document.createElement('div');
+    icon.className = 'location-icon';
+    icon.style.background = '#' + loc.color.toString(16).padStart(6, '0');
+    icon.textContent = loc.icon;
+    card.appendChild(icon);
+    const info = document.createElement('div');
+    info.className = 'location-info';
+    const h = document.createElement('h3');
+    h.textContent = loc.name;
+    info.appendChild(h);
+    const p = document.createElement('p');
+    p.textContent = loc.desc;
+    info.appendChild(p);
+    card.appendChild(info);
+    card.addEventListener('click', () => startPrep(loc));
+    container.appendChild(card);
+  });
+}
+
+function startPrep(loc) {
+  activeLocation = loc;
+  activeAllowed = loc.allowed;
+  activeMakeupAllowed = loc.allowMakeup;
+  activeRival = pickRandom(RIVALS);
+
+  // عنوان
+  document.getElementById('prep-title').textContent = 'آماده‌سازی: ' + loc.name;
+  const infoEl = document.getElementById('prep-info');
+  infoEl.innerHTML = '';
+  const t = document.createElement('h3');
+  t.style.cssText = 'font-size:14px;margin-bottom:6px';
+  t.textContent = 'موضوع: ' + loc.name;
+  infoEl.appendChild(t);
+  const d = document.createElement('p');
+  d.style.cssText = 'font-size:12px;color:#666;line-height:1.7';
+  d.textContent = loc.desc + ' | رقیب شما: ' + activeRival.name;
+  infoEl.appendChild(d);
+  if (loc.requireScarf) {
+    const w = document.createElement('p');
+    w.style.cssText = 'font-size:12px;color:#d48;margin-top:6px';
+    w.textContent = '⚠ در این محیط باید روسری داشته باشید.';
+    infoEl.appendChild(w);
+  }
+  if (!loc.allowMakeup) {
+    const w = document.createElement('p');
+    w.style.cssText = 'font-size:12px;color:#d48';
+    w.textContent = 'ℹ در این محیط آرایش در دسترس نیست.';
+    infoEl.appendChild(w);
+  }
+
+  // دسته‌های مجاز
+  currentCat = loc.allowed[0];
+  activeGridPrefix = 'prep';
+  renderCategories('prep-cats', activeAllowed);
+  renderItems('prep-items', currentCat, activeAllowed);
+
+  showScreen('prep');
+  showDialogue(pickRandom(DIALOGUES.prepReady));
+}
+
+/* =========================================================
+   ۱۳) امتیازدهی و نتیجه مسابقه
+   ========================================================= */
+function scoreLook(look, loc) {
+  let total = 0;
+  const breakdown = [];
+
+  // ۱) تناسب با مکان (۳۰ نمره)
+  let styleScore = 0;
+  let counted = 0;
+  for (const cat of loc.allowed) {
+    const id = look[cat];
+    if (!id) continue;
+    const item = ITEMS.find(i => i.id === id);
+    if (!item) continue;
+    counted++;
+    if (item.style.includes(loc.styleTag)) styleScore += 10;
+    else styleScore += 4;
+  }
+  styleScore = counted > 0 ? Math.round((styleScore / counted) * 3) : 0;
+  styleScore = Math.min(30, styleScore);
+  total += styleScore;
+  breakdown.push({ label:'تناسب با مکان', value: styleScore + '/30' });
+
+  // ۲) هماهنگی رنگ‌ها (۲۵ نمره)
+  const usedColors = [];
+  for (const cat of Object.keys(look)) {
+    const id = look[cat];
+    if (!id) continue;
+    const item = ITEMS.find(i => i.id === id);
+    if (item) usedColors.push(item.color);
+  }
+  let colorScore = 15;
+  if (usedColors.length >= 2) {
+    // هماهنگی: اختلاف روشنایی
+    const lum = c => {
+      const r = (c >> 16) & 0xff, g = (c >> 8) & 0xff, b = c & 0xff;
+      return 0.299 * r + 0.587 * g + 0.114 * b;
+    };
+    const lums = usedColors.map(lum);
+    const avg = lums.reduce((a, b) => a + b, 0) / lums.length;
+    const diff = lums.reduce((a, l) => a + Math.abs(l - avg), 0) / lums.length;
+    colorScore = Math.max(5, Math.round(25 - diff / 8));
+  }
+  total += colorScore;
+  breakdown.push({ label:'هماهنگی رنگ‌ها', value: colorScore + '/25' });
+
+  // ۳) اکسسوری (۲۰ نمره)
+  const acc = ['crown','necklace','earrings','glasses','bag','shoes'].filter(c => look[c]).length;
+  const accScore = Math.min(20, acc * 4);
+  total += accScore;
+  breakdown.push     { label:'اکسسوری', value: accScore + '/20' });
+
+  // ۴) خلاقیت (۱۵ نمره)
+  const uniqueCats = new Set();
+  for (const cat of Object.keys(look)) {
+    if (look[cat]) uniqueCats.add(cat);
+  }
+  const creativityScore = Math.min(15, uniqueCats.size * 2);
+  total += creativityScore;
+  breakdown.push({ label:'خلاقیت', value: creativityScore + '/15' });
+
+  // ۵) زیبایی کلی (۱۰ نمره)
+  let beautyScore = 0;
+  if (look.hair) beautyScore += 3;
+  if (look.makeup) beautyScore += 3;
+  if (look.shoes) beautyScore += 2;
+  if (look.dress || look.wedding || look.traditional) beautyScore += 2;
+  beautyScore = Math.min(10, beautyScore);
+  total += beautyScore;
+  breakdown.push({ label:'زیبایی کلی', value: beautyScore + '/10' });
+
+  // جریمه: نبود روسری در محیط‌های اجباری
+  if (loc.requireScarf && !look.scarf) {
+    total = Math.max(0, total - 15);
+    breakdown.push({ label:'⚠ بدون روسری', value: '-15' });
+  }
+
+  return { total, breakdown };
+}
+
+function generateRivalLook(rival, loc) {
+  // حریف: لباس‌های متناسب با ترجیحاتش انتخاب می‌کند
+  const look = defaultLook();
+  for (const cat of loc.allowed) {
+    const options = ITEMS.filter(i => i.cat === cat && i.style.some(s => rival.pref.includes(s)));
+    if (options.length > 0 && Math.random() > 0.25) {
+      look[cat] = pickRandom(options).id;
+    }
+  }
+  if (loc.requireScarf && !look.scarf) {
+    const scarves = ITEMS.filter(i => i.cat === 'scarf' && i.style.includes(loc.styleTag));
+    if (scarves.length) look.scarf = pickRandom(scarves).id;
+  }
+  if (!loc.allowMakeup) look.makeup = null;
+  return look;
+}
+
+function runCompetition() {
+  if (!activeLocation || !activeRival) return;
+
+  // بررسی اجباری روسری
+  if (activeLocation.requireScarf && !STATE.currentLook.scarf) {
+    showDialogue('عزیزم، یادت رفت روسری بذاری! اول یه روسری انتخاب کن.');
+    return;
+  }
+
+  const playerScore = scoreLook(STATE.currentLook, activeLocation);
+  const rivalLook = generateRivalLook(activeRival, activeLocation);
+  const rivalScore = scoreLook(rivalLook, activeLocation);
+
+  // رقیب را به صحنه اضافه می‌کنیم (به‌صورت مدل ساده)
+  spawnRivalOnStage(activeRival, rivalLook);
+
+  // انیمیشن کوتاه روی صحنه
+  setTimeout(() => {
+    const playerWins = playerScore.total >= rivalScore.total;
+    const stars = playerScore.total >= 85 ? 3 :
+                  playerScore.total >= 65 ? 2 :
+                  playerScore.total >= 45 ? 1 : 0;
+
+    // جایزه سکه
+    const coinReward = playerWins ? 30 + stars * 10 : 10;
+    STATE.coins += coinReward;
+    saveState();
+    updateCoinDisplay();
+
+    // نمایش نتیجه
+    const resultTitle = document.getElementById('result-title');
+    resultTitle.textContent = playerWins ? '🎉 برنده شدی!' : '😊 نزدیک بود!';
+
+    const starsEl = document.getElementById('result-stars');
+    starsEl.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const s = document.createElement('span');
+      s.className = i < stars ? 'on' : 'off';
+      s.textContent = '★';
+      starsEl.appendChild(s);
+    }
+
+    document.getElementById('result-score').textContent =
+      'امتیاز شما: ' + playerScore.total + ' | امتیاز رقیب: ' + rivalScore.total;
+
+    const bd = document.getElementById('result-breakdown');
+    bd.innerHTML = '';
+    playerScore.breakdown.forEach(b => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;margin:4px 0';
+      row.innerHTML = '<span>' + b.label + '</span><span><b>' + b.value + '</b></span>';
+      bd.appendChild(row);
+    });
+    const reward = document.createElement('div');
+    reward.style.cssText = 'margin-top:8px;color:#d48;font-weight:bold';
+    reward.textContent = '🪙 جایزه: ' + coinReward + ' سکه';
+    bd.appendChild(reward);
+
+    const msg = playerWins ? pickRandom(DIALOGUES.win) : pickRandom(DIALOGUES.lose);
+    document.getElementById('result-msg').textContent = msg;
+
+    showScreen('result');
+  }, 1500);
+}
+
+function spawnRivalOnStage(rival, look) {
+  // حریف ساده در سمت راست صحنه
+  const rivalGroup = new THREE.Group();
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 24, 24),
+    new THREE.MeshStandardMaterial({ color: rival.skin, roughness: 0.6 })
+  );
+  head.position.y = 1.45;
+  head.castShadow = true;
+  rivalGroup.add(head);
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd8b4f8, roughness: 0.7 });
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.30, 0.9, 20),
+    bodyMat
+  );
+  body.position.y = 0.85;
+  body.castShadow = true;
+  rivalGroup.add(body);
+
+  const hairMat = new THREE.MeshStandardMaterial({ color: rival.hair, roughness: 0.7 });
+  const hairTop = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 20, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+    hairMat
+  );
+  hairTop.position.y = 1.55;
+  rivalGroup.add(hairTop);
+
+  rivalGroup.position.set(1.3, 0, -0.3);
+  scene.add(rivalGroup);
+
+  // حذف پس از مدتی
+  setTimeout(() => {
+    scene.remove(rivalGroup);
+  }, 8000);
+}
+
+/* =========================================================
+   ۱۴) اتصال دکمه‌ها و رویدادها
+   ========================================================= */
+function bindUI() {
+  // منوی اصلی
+  document.getElementById('btn-start').addEventListener('click', () => {
+    showScreen('wardrobe');
+    activeAllowed = null;
+    activeMakeupAllowed = true;
+    activeGridPrefix = 'wardrobe';
+    currentCat = 'dress';
+    renderCategories('wardrobe-cats', null);
+    renderItems('wardrobe-items', 'dress', null);
+  });
+
+  document.getElementById('btn-wardrobe').addEventListener('click', () => {
+    showScreen('wardrobe');
+    activeAllowed = null;
+    activeMakeupAllowed = true;
+    activeGridPrefix = 'wardrobe';
+    currentCat = 'dress';
+    renderCategories('wardrobe-cats', null);
+    renderItems('wardrobe-items', 'dress', null);
+  });
+
+  document.getElementById('btn-competitions').addEventListener('click', () => {
+    showScreen('comp');
+    renderLocations();
+  });
+
+  document.getElementById('btn-shop').addEventListener('click', () => {
+    showDialogue('فروشگاه به‌زودی باز می‌شود! فعلاً همه آیتم‌ها برای شما باز است.');
+  });
+
+  document.getElementById('btn-settings').addEventListener('click', () => {
+    document.getElementById('set-music').value = STATE.music;
+    document.getElementById('set-sfx').value = STATE.sfx;
+    showScreen('settings');
+  });
+
+  // دکمه‌های بازگشت
+  document.querySelectorAll('[data-back]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      // بازگشت از مرحله آماده‌سازی به مسابقات
+      if (btn.closest('#screen-prep')) {
+        showScreen('comp');
+        renderLocations();
+        return;
+      }
+      showScreen('menu');
+      applyLook(STATE.currentLook);
+    });
+  });
+
+  // ذخیره / ریست استایل
+  document.getElementById('btn-reset-look').addEventListener('click', () => {
+    STATE.currentLook = defaultLook();
+    saveState();
+    applyLook(STATE.currentLook);
+    renderItems('wardrobe-items', currentCat, activeAllowed);
+    showDialogue('استایل ریست شد!');
+  });
+
+  document.getElementById('btn-save-look').addEventListener('click', () => {
+    saveState();
+    showDialogue('استایل قشنگت ذخیره شد! 💖');
+  });
+
+  // رفتن روی صحنه
+  document.getElementById('btn-go-stage').addEventListener('click', () => {
+    runCompetition();
+  });
+
+  // تأیید نتیجه
+  document.getElementById('btn-result-ok').addEventListener('click', () => {
+    showScreen('menu');
+  });
+
+  // تنظیمات
+  document.getElementById('set-music').addEventListener('input', e => {
+    STATE.music = parseInt(e.target.value);
+    saveState();
+  });
+  document.getElementById('set-sfx').addEventListener('input', e => {
+    STATE.sfx = parseInt(e.target.value);
+    saveState();
+  });
+  document.getElementById('btn-reset-save').addEventListener('click', () => {
+    if (confirm('همه اطلاعات ذخیره‌شده پاک شود؟')) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+}
+
+/* =========================================================
+   ۱۵) حلقه رندر و راه‌اندازی
+   ========================================================= */
+function renderLoop() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  animateIdle(dt, elapsed);
+
+  if (mixer) mixer.update(dt);
+
+  // چرخش ملایم ذرات
+  if (particles) {
+    particles.rotation.y += dt * 0.05;
+  }
+
+  // چرخش ملایم دوربین
+  const camAngle = Math.sin(elapsed * 0.2) * 0.08;
+  camera.position.x = camAngle;
+  camera.lookAt(0, 1.2, 0);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(renderLoop);
+}
+
+/* =========================================================
+   ۱۶) شروع بازی
+   ========================================================= */
+async function boot() {
+  try {
+    await initCharacter();
+  } catch (e) {
+    console.error('خطا در بارگذاری شخصیت:', e);
+    const ch = buildCharacterFallback(0xffe0d0, 0x5a3a2a);
+    characterRoot.add(ch);
+    applyLook(STATE.currentLook);
+  }
+
+  bindUI();
+  updateCoinDisplay();
+
+  // مخفی کردن لودینگ و نمایش منو
+  setTimeout(() => {
+    showScreen('menu');
+  }, 600);
+
+  clock.start();
+  renderLoop();
+}
+
+boot();
+
+/* =========================================================
+   ۱۷) PWA - ثبت Service Worker (اختیاری)
+   ========================================================= */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {
+      console.info('[PWA] Service Worker ثبت نشد (اختیاری).');
+    });
+  });
+}
+</script>
+</body>
+</html>
